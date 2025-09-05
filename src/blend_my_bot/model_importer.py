@@ -12,7 +12,7 @@ from blend_my_bot import BlenderModel, Link
 class ModelImporter:
     @staticmethod
     def build_model(
-        model_name: str, urdf_path: str, joints_list: List = None
+        model_name: str, urdf_path: str, joints_list: List = None, base_link: str = None
     ) -> BlenderModel:
         """Build the model of the robot in blender
 
@@ -30,6 +30,9 @@ class ModelImporter:
         model_loader_geometry.loadModelFromFile(urdf_path)
         model_geometry = model_loader_geometry.model().copy()
         links = ModelImporter.import_links(model_name, model_geometry, kindyn)
+        if base_link is not None:
+            if not kindyn.setFloatingBase(base_link):
+                print(f"Failed to set floating base to {base_link}")
         return BlenderModel(
             name=model_name, links=links, kindyn=kindyn, model_geometry=model_geometry
         )
